@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeBattle | Contest Entry Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>:root{--bg:#07040a;--panel:#120a16cc;--line:#3a1428;--red:#ff2a4d;--red2:#ff7a1a;--ice:#d9f7ff;--mute:#8d7a96;--ok:#35ffb0;--mono:'Share Tech Mono',ui-monospace,Consolas,monospace;--disp:'Rajdhani','Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg)}
+body{min-height:100vh;color:var(--ice);font-family:var(--mono);overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-4}
+.grid{position:fixed;inset:-20%;z-index:-3;background:
+ linear-gradient(var(--line) 1px,transparent 1px) 0 0/60px 60px,
+ linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/60px 60px;
+ opacity:.35;transform:perspective(600px) rotateX(55deg) translate(var(--mx,0),var(--my,0));animation:drift 8s linear infinite}
+@keyframes drift{to{background-position:0 60px,60px 0}}
+.scan{position:fixed;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0006 3px)}
+.glow{position:fixed;width:420px;height:420px;border-radius:50%;z-index:-2;pointer-events:none;
+ background:radial-gradient(circle,#ff2a4d33,transparent 65%);transform:translate(-50%,-50%);left:50%;top:30%}
+.wrap{max-width:640px;margin:0 auto;padding:48px 20px 32px}
+.hero{text-align:center;margin-bottom:32px}
+.status{color:var(--ok);font-size:.85rem;min-height:1.4em}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.glitch{position:relative;font:700 clamp(2.8rem,12vw,5.5rem)/1 var(--disp);letter-spacing:.12em;margin:14px 0;color:var(--ice);text-shadow:0 0 24px #ff2a4d99}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;overflow:hidden}
+.glitch::before{color:var(--red);left:3px;clip-path:inset(0 0 60% 0);animation:g1 2.8s infinite steps(1)}
+.glitch::after{color:#00e5ff;left:-3px;clip-path:inset(60% 0 0 0);animation:g2 2.1s infinite steps(1)}
+@keyframes g1{0%,88%,100%{transform:none}90%{transform:translate(-6px,2px)}94%{transform:translate(5px,-2px)}}
+@keyframes g2{0%,80%,100%{transform:none}83%{transform:translate(6px,-3px)}87%{transform:translate(-5px,2px)}}
+.sub{color:var(--mute);max-width:46ch;margin:0 auto 22px;line-height:1.6}
+.timer{display:flex;justify-content:center;gap:12px}
+.timer div{border:1px solid var(--line);background:var(--panel);padding:8px 14px;min-width:78px;font-size:.75rem;color:var(--mute)}
+.timer b{display:block;font:700 1.9rem var(--disp);color:var(--red)}
+.card{background:var(--panel);border:1px solid var(--red);box-shadow:0 0 0 1px #000,0 0 40px #ff2a4d33,inset 0 0 40px #ff2a4d10;backdrop-filter:blur(8px);transition:transform .15s ease-out}
+.bar{display:flex;gap:7px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:.8rem}
+.bar i{width:11px;height:11px;border-radius:50%;background:var(--red)}
+.bar i:nth-child(2){background:var(--red2)}.bar i:nth-child(3){background:var(--ok)}
+.bar span{margin-left:8px}
+form,.result{padding:26px 24px}
+.field{margin-bottom:22px}
+label{display:block;margin-bottom:8px;font-size:.9rem;color:var(--ice)}
+label::before{content:"> ";color:var(--red)}
+input,select{width:100%;padding:13px 14px;background:#07040a;color:var(--ice);border:1px solid var(--line);font:inherit;font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #ff2a4d33,0 0 18px #ff2a4d55}
+.field.bad input,.field.bad select{border-color:var(--red2);animation:shake .35s}
+.field.good input,.field.good select{border-color:var(--ok)}
+.err{display:block;min-height:1.2em;margin-top:6px;color:var(--red2);font-size:.82rem}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:6px 12px;border:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:.8rem;cursor:pointer;transition:.2s}
+.chip:hover,.chip.on{border-color:var(--red);color:var(--ice);background:#ff2a4d22;box-shadow:0 0 12px #ff2a4d55}
+.meter{height:6px;background:#07040a;border:1px solid var(--line);margin-top:10px}
+.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red2),var(--red));box-shadow:0 0 12px var(--red);transition:width .4s}
+.rank{color:var(--red)}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{position:relative;overflow:hidden;padding:14px 26px;background:var(--red);color:#fff;border:1px solid var(--red);font:700 1.05rem var(--disp);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 28px var(--red)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.btn.ghost{background:transparent;color:var(--ice);border-color:var(--mute)}
+.btn.ghost:hover{border-color:var(--red);box-shadow:0 0 18px #ff2a4d66}
+.btn.loading span::after{content:"";display:inline-block;width:12px;height:12px;margin-left:10px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result h2{font:700 2.4rem var(--disp);color:var(--ok);letter-spacing:.14em;text-shadow:0 0 18px var(--ok);margin-bottom:14px}
+pre{white-space:pre-wrap;min-height:170px;color:var(--ice);line-height:1.7;margin-bottom:18px;font-size:.92rem}
+footer{text-align:center;color:var(--mute);font-size:.75rem;margin-top:28px}
+@media(max-width:480px){.btn{width:100%}.timer div{min-width:64px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#core{width:min(340px,82vw);height:250px;margin:0 auto -6px}
+#core canvas{display:block;margin:auto;filter:drop-shadow(0 0 22px #ff2a4d88)}
+
+/* ===== FULL 3D PASS: extruded text, keycap buttons, depth bars, layered card ===== */
+.wrap{perspective:1100px}
+.card{background:#120a16f0;backdrop-filter:none;transform-style:preserve-3d;
+ box-shadow:0 1px 0 #7a0e24,0 2px 0 #6a0c20,0 3px 0 #5a0a1b,0 4px 0 #4a0817,0 5px 0 #3a0612,0 6px 0 #2a040d,0 7px 0 #1a0308,0 30px 50px #000,0 0 50px #ff2a4d44,inset 0 0 40px #ff2a4d10}
+form,.field,.actions,.result,.chips{transform-style:preserve-3d}
+.field label{transform:translateZ(30px)}
+.err{transform:translateZ(18px)}
+.chips{transform:translateZ(22px)}
+.bar{transform:translateZ(36px);background:linear-gradient(#2e1434,#150a1a);box-shadow:inset 0 1px 0 #ffffff22,0 2px 0 #0c0510,0 3px 0 #070309,0 10px 14px #000a}
+.result h2,#log{transform:translateZ(30px)}
+
+/* extruded text */
+.glitch{transform:perspective(800px) rotateY(var(--hy,0deg)) rotateX(var(--hx,0deg));transition:transform .12s;
+ text-shadow:1px 1px 0 #c01c3a,2px 2px 0 #a81735,3px 3px 0 #901330,4px 4px 0 #780f2a,5px 5px 0 #600c24,6px 6px 0 #4a081c,7px 7px 0 #340514,9px 14px 22px #000,0 0 44px #ff2a4d66}
+.glitch::before,.glitch::after{text-shadow:none}
+.sub,.status,footer,label,.err{text-shadow:1px 1px 0 #000,2px 2px 0 #2a0a1a,3px 4px 5px #000a}
+.timer b{text-shadow:1px 1px 0 #a81735,2px 2px 0 #8a1230,3px 3px 0 #6a0e25,4px 4px 0 #4a0a1b,5px 7px 8px #000}
+.rank{text-shadow:1px 1px 0 #7a0e24,2px 2px 0 #4a0817}
+.result h2{text-shadow:1px 1px 0 #1fa070,2px 2px 0 #178060,3px 3px 0 #106048,4px 4px 0 #0a4030,5px 8px 10px #000,0 0 24px #35ffb066}
+pre{text-shadow:1px 1px 0 #000,2px 2px 3px #000}
+
+/* 3D blocks for the countdown */
+.timer{perspective:700px}
+.timer div{border:0;border-radius:8px;background:linear-gradient(160deg,#321638,#120a16);
+ transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s;
+ box-shadow:inset 0 1px 0 #ffffff22,0 1px 0 #3a1428,0 2px 0 #2e1020,0 3px 0 #230b18,0 4px 0 #180810,0 5px 0 #10050a,0 14px 20px #000b}
+
+/* keycap buttons */
+.btn{clip-path:none;border-radius:8px;border-color:#ff5a76;
+ background:linear-gradient(#ff5a76,#ff2a4d 55%,#e01f42);
+ transform:translateZ(26px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ly,0px));
+ text-shadow:1px 1px 0 #8a1028,2px 2px 0 #5a0a1b;
+ box-shadow:inset 0 2px 0 #ffffff55,0 1px 0 #d11f40,0 2px 0 #c01c3a,0 3px 0 #b01934,0 4px 0 #a0162f,0 5px 0 #90132a,0 6px 0 #801025,0 7px 0 #700d20,0 8px 0 #600a1b,0 18px 22px #000c;
+ transition:transform .12s,box-shadow .12s}
+.btn:hover{--ly:-3px;box-shadow:inset 0 2px 0 #ffffff55,0 1px 0 #d11f40,0 2px 0 #c01c3a,0 3px 0 #b01934,0 4px 0 #a0162f,0 5px 0 #90132a,0 6px 0 #801025,0 7px 0 #700d20,0 8px 0 #600a1b,0 22px 30px #000c,0 0 30px #ff2a4d99;transform:translateZ(26px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px)}
+.btn:active{--ly:6px;transform:translateZ(26px) translateY(6px);box-shadow:inset 0 2px 0 #ffffff33,0 1px 0 #a0162f,0 2px 0 #801025,0 6px 8px #000c}
+.btn.ghost{background:linear-gradient(#3a2a44,#1c1022);border-color:#6a5675;
+ box-shadow:inset 0 2px 0 #ffffff22,0 1px 0 #3a2a44,0 2px 0 #32243b,0 3px 0 #2a1e32,0 4px 0 #22182a,0 5px 0 #1a1220,0 6px 0 #120a16,0 7px 0 #0c060f,0 16px 20px #000c}
+
+/* recessed 3D inputs and raised language keys */
+input,select{border-radius:8px;box-shadow:inset 0 3px 8px #000d,0 1px 0 #3a1428,0 2px 0 #2e1020,0 3px 0 #230b18,0 4px 0 #180810,0 10px 14px #0009}
+input:focus,select:focus{box-shadow:inset 0 3px 8px #000d,0 1px 0 #ff2a4d,0 2px 0 #b01934,0 3px 0 #70101f,0 4px 0 #3a0812,0 10px 24px #ff2a4d66}
+.chip{border-radius:8px;background:linear-gradient(#2a1630,#170b1c);
+ transform:translateY(var(--ly,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+ box-shadow:inset 0 1px 0 #ffffff22,0 1px 0 #3a1428,0 2px 0 #2e1020,0 3px 0 #230b18,0 4px 0 #180810,0 8px 10px #000a}
+.chip:hover,.chip.on{--ly:-2px;background:linear-gradient(#5a1a34,#2a0d1c)}
+.chip:active{--ly:3px}
+
+/* 3D tube progress bar */
+.meter{height:16px;border:0;border-radius:10px;background:#07040a;box-shadow:inset 0 3px 6px #000,0 1px 0 #3a1428,0 2px 0 #2a0f1e,0 3px 0 #1c0a14,0 9px 12px #000a}
+.meter span{border-radius:10px;background:linear-gradient(#ffb08a,#ff2a4d 45%,#a00f2c);box-shadow:inset 0 2px 0 #ffffff77,inset 0 -3px 4px #0006,0 0 14px #ff2a4d}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grid" id="grid" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header class="hero">
+    <div id="core" aria-hidden="true"></div>
+    <p class="status"><span class="dot"></span> <span id="typed"></span></p>
+    <h1 class="glitch" data-text="CODEBATTLE">CODEBATTLE</h1>
+    <p class="sub">Underground coding contest. One night. No mercy. Register your handle before the doors seal.</p>
+    <div class="timer" id="timer" aria-live="off">
+      <div><b id="h">00</b>hrs</div><div><b id="m">00</b>min</div><div><b id="s">00</b>sec</div>
+    </div>
+  </header>
+
+  <section class="card" id="card">
+    <div class="bar"><i></i><i></i><i></i><span>root@codebattle:~/enter</span></div>
+
+    <form id="entryForm" novalidate>
+      <div class="field" id="f-name">
+        <label for="name">Hacker name</label>
+        <input id="name" type="text" placeholder="e.g. ZeroCool" autocomplete="off" maxlength="24">
+        <small class="err" id="e-name"></small>
+      </div>
+
+      <div class="field" id="f-lang">
+        <label for="language">Weapon of choice</label>
+        <select id="language">
+          <option value="">Select a programming language</option>
+          <option>Python</option><option>JavaScript</option><option>C++</option>
+          <option>Java</option><option>Rust</option><option>Go</option><option>C</option>
+        </select>
+        <div class="chips" id="chips"></div>
+        <small class="err" id="e-lang"></small>
+      </div>
+
+      <div class="field" id="f-exp">
+        <label for="exp">Experience: <b id="expOut" class="rank">unset</b></label>
+        <input id="exp" type="number" min="0" max="50" placeholder="Years of coding (0 - 50)">
+        <div class="meter"><span id="meter"></span></div>
+        <small class="err" id="e-exp"></small>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn" id="submit"><span>Enter the battle</span></button>
+        <button type="reset" class="btn ghost" id="reset">Wipe form</button>
+      </div>
+    </form>
+
+    <div class="result" id="result" hidden>
+      <h2>ACCESS GRANTED</h2>
+      <pre id="log"></pre>
+      <button class="btn ghost" id="again">Register another hacker</button>
+    </div>
+  </section>
+
+  <footer>CodeBattle &copy; 2026. Hack the leaderboard, not the judges.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>'use strict';
+const $ = id => document.getElementById(id);
+const form = $('entryForm'), name = $('name'), lang = $('language'), exp = $('exp');
+
+/* ---------- Moving background: drifting code rain + linked nodes ---------- */
+const cv = $('bg'), cx = cv.getContext('2d');
+let W, H, cols, drops, nodes = [], mouse = { x: -999, y: -999 };
+const GLYPHS = '01<>{}[]/\\#$%&*+=ABCDEF'.split('');
+function resize() {
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  cols = Math.floor(W / 18); drops = Array.from({ length: cols }, () => Math.random() * H / 18);
+  nodes = Array.from({ length: Math.min(60, W / 22) }, () => ({
+    x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .7, vy: (Math.random() - .5) * .7 }));
+}
+function frame() {
+  cx.fillStyle = 'rgba(7,4,10,.14)'; cx.fillRect(0, 0, W, H);
+  cx.font = '15px monospace';
+  drops.forEach((y, i) => {
+    cx.fillStyle = Math.random() > .96 ? '#d9f7ff' : 'rgba(255,42,77,.55)';
+    cx.fillText(GLYPHS[Math.random() * GLYPHS.length | 0], i * 18, y * 18);
+    drops[i] = y * 18 > H && Math.random() > .975 ? 0 : y + .6;
+  });
+  nodes.forEach((a, i) => {
+    a.x += a.vx; a.y += a.vy;
+    if (a.x < 0 || a.x > W) a.vx *= -1;
+    if (a.y < 0 || a.y > H) a.vy *= -1;
+    const dm = Math.hypot(a.x - mouse.x, a.y - mouse.y);
+    if (dm < 140) { a.x += (a.x - mouse.x) / dm * 2; a.y += (a.y - mouse.y) / dm * 2; }
+    cx.fillStyle = '#ff7a1a'; cx.fillRect(a.x - 1.5, a.y - 1.5, 3, 3);
+    for (let j = i + 1; j < nodes.length; j++) {
+      const b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 130) { cx.strokeStyle = `rgba(255,122,26,${1 - d / 130})`; cx.lineWidth = .6;
+        cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
+    }
+  });
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', resize); resize(); frame();
+
+/* ---------- Mouse events: glow, grid parallax, card tilt ---------- */
+const card = $('card');
+addEventListener('mousemove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  const g = $('glow'); g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+  const px = (e.clientX / innerWidth - .5), py = (e.clientY / innerHeight - .5);
+  $('grid').style.setProperty('--mx', px * 40 + 'px'); $('grid').style.setProperty('--my', py * 20 + 'px');
+  card.style.transform = `rotateY(${px * 7}deg) rotateX(${-py * 7}deg)`;
+  const rs = document.documentElement.style; rs.setProperty('--hy', px * 22 + 'deg'); rs.setProperty('--hx', -py * 14 + 'deg');
+});
+
+/* ---------- Typing status line + countdown ---------- */
+const lines = ['connection encrypted...', 'registration node online', 'trace blocked. enter your handle.'];
+let li = 0, ci = 0;
+(function type() {
+  const t = lines[li];
+  $('typed').textContent = t.slice(0, ++ci);
+  if (ci > t.length + 18) { ci = 0; li = (li + 1) % lines.length; }
+  setTimeout(type, ci > t.length ? 60 : 55);
+})();
+const end = Date.now() + 1000 * 60 * 60 * 36;
+setInterval(() => {
+  const s = Math.max(0, (end - Date.now()) / 1000 | 0), p = n => String(n).padStart(2, '0');
+  $('h').textContent = p(s / 3600 | 0); $('m').textContent = p(s % 3600 / 60 | 0); $('s').textContent = p(s % 60);
+}, 1000);
+
+/* ---------- Language chips sync with dropdown ---------- */
+['Python', 'JavaScript', 'C++', 'Java', 'Rust', 'Go'].forEach(l => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = l;
+  b.addEventListener('click', () => { lang.value = l; syncChips(); validateLang(); });
+  $('chips').appendChild(b);
+});
+function syncChips() { document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.textContent === lang.value)); }
+
+/* ---------- Validation ---------- */
+function setState(field, msg) {
+  const box = $('f-' + field);
+  $('e-' + field).textContent = msg;
+  if (msg && window.coreMood) coreMood('error');
+  box.classList.toggle('bad', !!msg); box.classList.toggle('good', !msg);
+  return !msg;
+}
+function validateName() {
+  const v = name.value.trim();
+  if (!v) return setState('name', 'ERROR: hacker name is required.');
+  if (v.length < 3) return setState('name', 'ERROR: use at least 3 characters.');
+  if (!/^[A-Za-z0-9_.-]+$/.test(v)) return setState('name', 'ERROR: only letters, numbers, _ . - allowed.');
+  return setState('name', '');
+}
+function validateLang() { return setState('lang', lang.value ? '' : 'ERROR: pick a programming language.'); }
+function validateExp() {
+  const v = exp.value.trim();
+  if (v === '') return setState('exp', 'ERROR: enter your years of experience.');
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 0 || n > 50) return setState('exp', 'ERROR: enter a whole number from 0 to 50.');
+  return setState('exp', '');
+}
+const rankOf = n => n < 1 ? 'Script Kiddie' : n < 3 ? 'Packet Sniffer' : n < 6 ? 'Black Hat' : n < 10 ? 'Shadow Broker' : 'Ghost in the Machine';
+name.addEventListener('input', validateName);
+lang.addEventListener('change', () => { syncChips(); validateLang(); });
+exp.addEventListener('input', () => {
+  const ok = validateExp(), n = Number(exp.value);
+  $('meter').style.width = ok ? Math.min(100, n * 10) + '%' : '0';
+  $('expOut').textContent = ok ? rankOf(n) : 'unset';
+});
+
+/* ---------- Submit / reset events ---------- */
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const results = [validateName(), validateLang(), validateExp()];
+  if (results.includes(false)) { document.querySelector('.field.bad input, .field.bad select').focus(); return; }
+  const btn = $('submit'); btn.classList.add('loading'); btn.disabled = true;
+  const data = { name: name.value.trim(), language: lang.value, exp: Number(exp.value) };
+  setTimeout(() => { btn.classList.remove('loading'); btn.disabled = false; showResult(data); }, 1400);
+});
+form.addEventListener('reset', () => {
+  setTimeout(() => {
+    document.querySelectorAll('.field').forEach(f => f.classList.remove('bad', 'good'));
+    document.querySelectorAll('.err').forEach(x => x.textContent = '');
+    $('meter').style.width = '0'; $('expOut').textContent = 'unset'; syncChips();
+  });
+});
+function showResult(d) {
+  const id = 'CB-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+  form.hidden = true; $('result').hidden = false; window.coreMood && coreMood('success');
+  const out = [
+    `> decrypting entry............ OK`, `> handle   : ${d.name}`, `> weapon   : ${d.language}`,
+    `> exp      : ${d.exp} yr  [${rankOf(d.exp)}]`, `> entry ID : ${id}`, `> status   : YOU ARE IN. Contest starts when the timer hits 00.`
+  ].join('\n');
+  const log = $('log'); log.textContent = ''; let i = 0;
+  (function t() { log.textContent = out.slice(0, i += 2); if (i < out.length) setTimeout(t, 18); })();
+}
+$('again').addEventListener('click', () => { window.coreMood && coreMood('idle'); $('result').hidden = true; form.hidden = false; form.reset(); name.focus(); });
+
+/* ---------- 3D cyber core (Three.js): reacts to mouse, errors and success ---------- */
+(function () {
+  const host = $('core');
+  if (!host || !window.THREE) return;
+  const T = THREE, RED = 0xff2a4d, ORANGE = 0xff7a1a, GREEN = 0x35ffb0;
+  let r;
+  try { r = new T.WebGLRenderer({ alpha: true, antialias: true }); } catch (e) { return; }   // no WebGL: skip quietly
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 100); cam.position.z = 6;
+  host.appendChild(r.domElement);
+
+  const wire = c => new T.MeshBasicMaterial({ color: c, wireframe: true });
+  const outer = new T.Mesh(new T.IcosahedronGeometry(1.7, 1), wire(RED));
+  const inner = new T.Mesh(new T.OctahedronGeometry(.85), wire(0xd9f7ff));
+  const ringA = new T.Mesh(new T.TorusGeometry(2.4, .02, 8, 120), new T.MeshBasicMaterial({ color: RED }));
+  const ringB = new T.Mesh(new T.TorusGeometry(2.1, .02, 8, 120), new T.MeshBasicMaterial({ color: RED }));
+  ringB.rotation.y = Math.PI / 2;
+  const pos = new Float32Array(360 * 3);
+  for (let i = 0; i < 360; i++) {                       // particle shell
+    const u = Math.random() * 6.283, v = Math.acos(2 * Math.random() - 1), rad = 3 + Math.random() * 1.2;
+    pos.set([rad * Math.sin(v) * Math.cos(u), rad * Math.sin(v) * Math.sin(u), rad * Math.cos(v)], i * 3);
+  }
+  const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+  const dust = new T.Points(geo, new T.PointsMaterial({ color: ORANGE, size: .05 }));
+  const rig = new T.Group(); rig.add(outer, inner, ringA, ringB, dust); scene.add(rig);
+
+  const tinted = [outer.material, ringA.material, ringB.material], goal = new T.Color(RED);
+  let mood = 'idle', speed = 1, pulse = 0, timer;
+  window.coreMood = m => {
+    mood = m; clearTimeout(timer);
+    goal.set(m === 'error' ? ORANGE : m === 'success' ? GREEN : RED);
+    pulse = 1;
+    if (m === 'error') timer = setTimeout(() => window.coreMood('idle'), 1100);
+  };
+
+  function size() { const w = host.clientWidth, h = host.clientHeight; r.setSize(w, h); r.setPixelRatio(Math.min(devicePixelRatio, 2)); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  addEventListener('resize', size); size();
+
+  (function loop() {
+    const want = mood === 'success' ? 4 : mood === 'error' ? 2.5 : 1;
+    speed += (want - speed) * .06; pulse *= .92;
+    const tx = (mouse.y / innerHeight - .5) * .8, ty = (mouse.x / innerWidth - .5) * 1.2;   // follow the cursor
+    rig.rotation.x += (tx - rig.rotation.x) * .05; rig.rotation.y += (ty - rig.rotation.y) * .05;
+    outer.rotation.y += .006 * speed; outer.rotation.x += .003 * speed;
+    inner.rotation.y -= .012 * speed; inner.rotation.z += .008 * speed;
+    ringA.rotation.x += .01 * speed; ringB.rotation.x -= .008 * speed; dust.rotation.y += .0015 * speed;
+    const s = 1 + pulse * (mood === 'error' ? .18 * Math.sin(performance.now() / 25) : .35);
+    rig.scale.setScalar(s);
+    tinted.forEach(m => m.color.lerp(goal, .1));
+    r.render(scene, cam); requestAnimationFrame(loop);
+  })();
+})();
+
+/* ---------- 3D tilt on every button, language key and countdown block ---------- */
+const TILT = '.btn,.chip,.timer div';
+document.addEventListener('mousemove', e => {
+  const el = e.target.closest && e.target.closest(TILT); if (!el) return;
+  const b = el.getBoundingClientRect();
+  el.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 26 + 'deg');
+  el.style.setProperty('--rx', -((e.clientY - b.top) / b.height - .5) * 26 + 'deg');
+});
+document.addEventListener('mouseout', e => {
+  const el = e.target.closest && e.target.closest(TILT);
+  if (el) { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); }
+});
+</script>
+</body>
+</html>
